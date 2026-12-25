@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Скрижали Вечной Логики: AND, OR, NOT</title>
+  <style>
+    :root {
+      --bg-deep: #0b0806;
+      --bg-panel: #17110d;
+      --bg-panel-2: #211812;
+      --bg-crimson: #2a1012;
+      --gold-light: #f6df96;
+      --gold: #d4a63f;
+      --gold-mid: #a87b23;
+      --gold-dark: #5c4010;
+      --ivory: #f7eed6;
+      --ivory-muted: #c9b995;
+      --fire: #ffcf56;
+      --fire-glow: rgba(255, 194, 62, 0.55);
+      --crimson-glow: rgba(190, 42, 42, 0.45);
+      --wire-off: #4a3a2a;
+      --wire-on: #ffd15c;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 0 40px rgba(212, 166, 63, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+      color: var(--ivory);
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(212, 166, 63, 0.18) 0%, rgba(11, 8, 6, 0) 58%),
+        radial-gradient(ellipse at 50% 100%, rgba(128, 28, 28, 0.25) 0%, rgba(11, 8, 6, 0) 60%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(212, 166, 63, 0.025) 0px,
+          rgba(212, 166, 63, 0.025) 2px,
+          transparent 2px,
+          transparent 18px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(212, 166, 63, 0.025) 0px,
+          rgba(212, 166, 63, 0.025) 2px,
+          transparent 2px,
+          transparent 18px
+        );
+      display: flex;
+      justify-content: center;
+      padding: 28px 14px 44px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      position: relative;
+    }
+
+    /* Ornate frame wrapper */
+    .epic-frame {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(42, 26, 17, 0.94) 0%, rgba(20, 14, 10, 0.98) 100%);
+      border: 2px solid var(--gold-mid);
+      border-radius: 6px;
+      padding: 26px 24px;
+      box-shadow: var(--shadow);
+      outline: 1px solid rgba(246, 223, 150, 0.24);
+      outline-offset: -7px;
+    }
+
+    .epic-frame::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px dashed rgba(212, 166, 63, 0.22);
+      pointer-events: none;
+    }
+
+    .corner {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      color: var(--gold);
+      pointer-events: none;
+      filter: drop-shadow(0 0 6px rgba(212, 166, 63, 0.35));
+    }
+
+    .corner.tl { top: -2px; left: -2px; }
+    .corner.tr { top: -2px; right: -2px; transform: scaleX(-1); }
+    .corner.bl { bottom: -2px; left: -2px; transform: scaleY(-1); }
+    .corner.br { bottom: -2px; right: -2px; transform: scale(-1, -1); }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 10px 8px 4px;
+    }
+
+    .crest-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .crest-svg {
+      width: 240px;
+      max-width: 85%;
+      height: auto;
+      color: var(--gold);
+      filter: drop-shadow(0 0 12px rgba(212, 166, 63, 0.4));
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+      opacity: 0.9;
+    }
+
+    .header h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.65rem, 4.4vw, 2.55rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #fff5cf 0%, #e0b248 55%, #9c6f19 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 4px 20px rgba(212, 166, 63, 0.25);
+    }
+
+    .header p {
+      margin: 0 auto;
+      max-width: 600px;
+      color: var(--ivory-muted);
+      font-size: 1rem;
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    /* Meander Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--gold-mid);
+      margin: 2px 0;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-mid), transparent);
+    }
+
+    .divider span {
+      font-size: 1.05rem;
+      letter-spacing: 0.2em;
+      color: var(--gold-light);
+    }
+
+    /* Gate Tabs */
+    .gate-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .gate-btn {
+      position: relative;
+      appearance: none;
+      border: 2px solid var(--gold-dark);
+      background: linear-gradient(180deg, #241912 0%, #140e0a 100%);
+      color: var(--ivory-muted);
+      padding: 16px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      border-radius: 4px;
+      transition: all 0.22s ease;
+      font-family: inherit;
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.55);
+    }
+
+    .gate-btn::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(212, 166, 63, 0.16);
+      pointer-events: none;
+    }
+
+    .gate-btn:hover {
+      border-color: var(--gold);
+      color: var(--ivory);
+      transform: translateY(-2px);
+    }
+
+    .gate-btn.active {
+      border-color: var(--gold-light);
+      color: #fff8de;
+      background: linear-gradient(180deg, #6e1c1c 0%, #3d0f11 55%, #23090a 100%);
+      box-shadow:
+        0 0 24px rgba(212, 166, 63, 0.35),
+        inset 0 0 20px rgba(255, 209, 92, 0.22);
+    }
+
+    .gate-btn .rune {
+      font-size: 0.9rem;
+      color: var(--gold);
+      letter-spacing: 0.2em;
+    }
+
+    .gate-btn .title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
+    .gate-btn .subtitle {
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      font-style: italic;
+      opacity: 0.92;
+    }
+
+    /* Rule Banner */
+    .rule-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px 18px;
+      background: linear-gradient(90deg, rgba(110, 28, 28, 0.28), rgba(212, 166, 63, 0.08), rgba(110, 28, 28, 0.28));
+      border-top: 1px solid rgba(212, 166, 63, 0.45);
+      border-bottom: 1px solid rgba(212, 166, 63, 0.45);
+      margin-bottom: 24px;
+    }
+
+    .rule-text {
+      font-size: 1.02rem;
+      line-height: 1.5;
+      color: var(--ivory);
+      font-style: italic;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .rule-text strong {
+      color: var(--gold-light);
+      font-style: normal;
+      letter-spacing: 0.03em;
+    }
+
+    .formula-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 3px;
+      background: #120c08;
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      letter-spacing: 0.08em;
+      box-shadow: inset 0 0 10px rgba(212, 166, 63, 0.22);
+      white-space: nowrap;
+    }
+
+    /* Interactive Stage */
+    .stage {
+      display: grid;
+      grid-template-columns: 168px 1fr 168px;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .inputs-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .io-btn {
+      position: relative;
+      width: 100%;
+      border: 2px solid var(--gold-dark);
+      background: linear-gradient(180deg, #1b1410 0%, #100b08 100%);
+      color: var(--ivory-muted);
+      border-radius: 6px;
+      padding: 15px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      transition: all 0.22s ease;
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.65);
+    }
+
+    .io-btn:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .io-btn.on {
+      border-color: var(--gold-light);
+      background: radial-gradient(circle at 50% 35%, rgba(255, 207, 86, 0.28), rgba(66, 36, 12, 0.92) 72%);
+      color: #fff8de;
+      box-shadow:
+        0 0 26px var(--fire-glow),
+        inset 0 0 18px rgba(255, 207, 86, 0.28);
+    }
+
+    .io-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .io-value {
+      font-size: 2.15rem;
+      font-weight: 700;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .io-btn.on .io-value {
+      color: #ffe38e;
+      text-shadow: 0 0 14px rgba(255, 207, 86, 0.85);
+    }
+
+    .io-word {
+      font-size: 0.76rem;
+      font-style: italic;
+      letter-spacing: 0.04em;
+    }
+
+    .io-btn.on .io-word {
+      color: var(--gold-light);
+    }
+
+    .io-btn.hidden {
+      display: none;
+    }
+
+    /* Gate SVG */
+    .diagram-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 185px;
+      padding: 6px;
+    }
+
+    .diagram-wrap svg {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .wire {
+      fill: none;
+      stroke: var(--wire-off);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.25s ease, filter 0.25s ease;
+    }
+
+    .wire.on {
+      stroke: var(--wire-on);
+      filter: drop-shadow(0 0 9px rgba(255, 207, 86, 0.85));
+      stroke-dasharray: 12 6;
+      animation: pulseWire 1.2s linear infinite;
+    }
+
+    @keyframes pulseWire {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .halo-ring {
+      fill: none;
+      stroke: rgba(212, 166, 63, 0.25);
+      stroke-width: 1.5;
+      stroke-dasharray: 5 5;
+      transform-origin: 140px 70px;
+      animation: spinSlow 24s linear infinite;
+    }
+
+    .halo-ring.active {
+      stroke: rgba(255, 209, 92, 0.75);
+      filter: drop-shadow(0 0 8px rgba(255, 209, 92, 0.6));
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .gate-body {
+      fill: #1b120d;
+      stroke: var(--gold);
+      stroke-width: 3.5;
+      stroke-linejoin: round;
+    }
+
+    .gate-body.lit {
+      fill: #3d1d12;
+      stroke: var(--gold-light);
+      filter: drop-shadow(0 0 12px rgba(255, 207, 86, 0.55));
+    }
+
+    .gate-symbol-text {
+      font-family: "Palatino Linotype", Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      fill: var(--gold-light);
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* Output Oracle Box */
+    .output-box {
+      border: 2px solid var(--gold-dark);
+      background: linear-gradient(180deg, #1b1410 0%, #0e0907 100%);
+      border-radius: 6px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .output-box.on {
+      border-color: var(--gold-light);
+      background: radial-gradient(circle at 50% 35%, rgba(255, 207, 86, 0.34), rgba(110, 28, 28, 0.85) 75%);
+      box-shadow:
+        0 0 34px var(--fire-glow),
+        0 0 18px var(--crimson-glow),
+        inset 0 0 22px rgba(255, 207, 86, 0.32);
+    }
+
+    .sun-orb {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #5b4b38, #1a130e);
+      border: 2px solid var(--gold-dark);
+      transition: all 0.25s ease;
+    }
+
+    .output-box.on .sun-orb {
+      background: radial-gradient(circle at 35% 35%, #fff9db 0%, #ffd15c 45%, #d97706 100%);
+      border-color: #fff3bf;
+      box-shadow: 0 0 20px rgba(255, 209, 92, 0.95), 0 0 36px rgba(255, 160, 20, 0.65);
+      animation: orbPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .output-box .io-value {
+      font-size: 2.15rem;
+      font-weight: 700;
+    }
+
+    .output-box.on .io-value {
+      color: #fff3bf;
+      text-shadow: 0 0 16px rgba(255, 207, 86, 0.9);
+    }
+
+    .output-box.on .io-word {
+      color: var(--gold-light);
+    }
+
+    /* Truth Table (Chronicle) */
+    .table-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .table-header h2 {
+      margin: 0 0 4px;
+      font-size: 1.2rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+
+    .table-header span {
+      font-size: 0.88rem;
+      font-style: italic;
+      color: var(--ivory-muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--gold-mid);
+      background: rgba(12, 8, 6, 0.7);
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      text-align: center;
+      font-size: 0.98rem;
+      border-bottom: 1px solid rgba(212, 166, 63, 0.22);
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      background: linear-gradient(180deg, rgba(110, 28, 28, 0.45), rgba(38, 24, 15, 0.9));
+      font-weight: 700;
+      color: var(--gold-light);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(212, 166, 63, 0.1);
+    }
+
+    tbody tr.active-row {
+      background: linear-gradient(90deg, rgba(212, 166, 63, 0.14), rgba(255, 207, 86, 0.24), rgba(212, 166, 63, 0.14));
+      outline: 1px solid var(--gold);
+      outline-offset: -1px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      padding: 3px 10px;
+      border-radius: 3px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+    }
+
+    .badge.one {
+      background: rgba(255, 207, 86, 0.22);
+      border-color: var(--gold-light);
+      color: #fff3bf;
+      box-shadow: 0 0 10px rgba(255, 207, 86, 0.25);
+    }
+
+    .badge.zero {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--gold-dark);
+      color: var(--ivory-muted);
+    }
+
+    .footer-verse {
+      text-align: center;
+      color: var(--ivory-muted);
+      font-size: 0.86rem;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 660px) {
+      body {
+        padding: 16px 10px 32px;
+      }
+
+      .epic-frame {
+        padding: 20px 14px;
+      }
+
+      .stage {
+        grid-template-columns: 1fr;
+      }
+
+      .inputs-col {
+        flex-direction: row;
+      }
+
+      .diagram-wrap {
+        min-height: 145px;
+      }
+
+      .gate-btn {
+        padding: 12px 6px;
+      }
+
+      .gate-btn .title {
+        font-size: 1.08rem;
+        letter-spacing: 0.08em;
+      }
+
+      .gate-btn .subtitle {
+        font-size: 0.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="crest-wrap" aria-hidden="true">
+        <svg class="crest-svg" viewBox="0 0 260 44" fill="none">
+          <path d="M10 22 H88 M172 22 H250" stroke="currentColor" stroke-width="1.6" />
+          <path d="M40 16 L52 22 L40 28 M220 16 L208 22 L220 28" stroke="currentColor" stroke-width="1.4" />
+          <path d="M130 4 L144 22 L130 40 L116 22 Z" stroke="currentColor" stroke-width="1.8" fill="rgba(212,166,63,0.18)" />
+          <circle cx="130" cy="22" r="4" fill="currentColor" />
+          <path d="M98 22 C104 12, 114 12, 116 22 C114 32, 104 32, 98 22 Z" stroke="currentColor" stroke-width="1.3" />
+          <path d="M162 22 C156 12, 146 12, 144 22 C146 32, 156 32, 162 22 Z" stroke="currentColor" stroke-width="1.3" />
+        </svg>
+      </div>
+      <div class="eyebrow">Песнь Булевой Алгебры</div>
+      <h1>Скрижали Вечной Логики</h1>
+      <p>«О, смертный! Коснись печатей судьбы — и узришь, как бушуют бессмертные стихии Истины и Лжи!»</p>
+    </header>
+
+    <nav class="gate-tabs" aria-label="Выбор великой операции">
+      <button type="button" class="gate-btn active" data-gate="AND">
+        <span class="rune">✦ ∧ ✦</span>
+        <span class="title">AND</span>
+        <span class="subtitle">Клятва Союза (И)</span>
+      </button>
+      <button type="button" class="gate-btn" data-gate="OR">
+        <span class="rune">✦ ∨ ✦</span>
+        <span class="title">OR</span>
+        <span class="subtitle">Глас Выбора (ИЛИ)</span>
+      </button>
+      <button type="button" class="gate-btn" data-gate="NOT">
+        <span class="rune">✦ ¬ ✦</span>
+        <span class="title">NOT</span>
+        <span class="subtitle">Перст Инверсии (НЕ)</span>
+      </button>
+    </nav>
+
+    <section class="epic-frame" aria-live="polite">
+      <svg class="corner tl" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M2 34 V6 C2 3.8 3.8 2 6 2 H34" stroke="currentColor" stroke-width="2.5" />
+        <path d="M7 24 C7 14 14 7 24 7" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="9" cy="9" r="2.5" fill="currentColor" />
+      </svg>
+      <svg class="corner tr" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M2 34 V6 C2 3.8 3.8 2 6 2 H34" stroke="currentColor" stroke-width="2.5" />
+        <path d="M7 24 C7 14 14 7 24 7" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="9" cy="9" r="2.5" fill="currentColor" />
+      </svg>
+      <svg class="corner bl" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M2 34 V6 C2 3.8 3.8 2 6 2 H34" stroke="currentColor" stroke-width="2.5" />
+        <path d="M7 24 C7 14 14 7 24 7" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="9" cy="9" r="2.5" fill="currentColor" />
+      </svg>
+      <svg class="corner br" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M2 34 V6 C2 3.8 3.8 2 6 2 H34" stroke="currentColor" stroke-width="2.5" />
+        <path d="M7 24 C7 14 14 7 24 7" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="9" cy="9" r="2.5" fill="currentColor" />
+      </svg>
+
+      <div class="rule-banner">
+        <div class="rule-text" id="ruleText"></div>
+        <div class="formula-pill" id="formulaPill"></div>
+      </div>
+
+      <div class="stage">
+        <div class="inputs-col">
+          <button type="button" class="io-btn" id="btnA" aria-pressed="false">
+            <span class="io-label">Печать A</span>
+            <span class="io-value" id="valA">0</span>
+            <span class="io-word" id="wordA">Потушена</span>
+          </button>
+
+          <button type="button" class="io-btn" id="btnB" aria-pressed="false">
+            <span class="io-label">Печать B</span>
+            <span class="io-value" id="valB">0</span>
+            <span class="io-word" id="wordB">Потушена</span>
+          </button>
+        </div>
+
+        <div class="diagram-wrap" id="diagramWrap"></div>
+
+        <div class="output-box" id="outputBox">
+          <span class="io-label">Вердикт</span>
+          <div class="sun-orb" aria-hidden="true"></div>
+          <span class="io-value" id="valOut">0</span>
+          <span class="io-word" id="wordOut">Царство Лжи</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider" aria-hidden="true">
+      <span>❦ ✦ ❦</span>
+    </div>
+
+    <section class="epic-frame">
+      <svg class="corner tl" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M2 34 V6 C2 3.8 3.8 2 6 2 H34" stroke="currentColor" stroke-width="2.5" />
+        <path d="M7 24 C7 14 14 7 24 7" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="9" cy="9" r="2.5" fill="currentColor" />
+      </svg>
+      <svg class="corner tr" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M2 34 V6 C2 3.8 3.8 2 6 2 H34" stroke="currentColor" stroke-width="2.5" />
+        <path d="M7 24 C7 14 14 7 24 7" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="9" cy="9" r="2.5" fill="currentColor" />
+      </svg>
+      <svg class="corner bl" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M2 34 V6 C2 3.8 3.8 2 6 2 H34" stroke="currentColor" stroke-width="2.5" />
+        <path d="M7 24 C7 14 14 7 24 7" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="9" cy="9" r="2.5" fill="currentColor" />
+      </svg>
+      <svg class="corner br" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M2 34 V6 C2 3.8 3.8 2 6 2 H34" stroke="currentColor" stroke-width="2.5" />
+        <path d="M7 24 C7 14 14 7 24 7" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="9" cy="9" r="2.5" fill="currentColor" />
+      </svg>
+
+      <div class="table-header">
+        <h2>Летопись Истинности</h2>
+        <span>Коснись любой строки скрижали, дабы призвать сию комбинацию стихий</span>
+      </div>
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </section>
+
+    <div class="footer-verse">
+      «Так гласит бронза веков: из нуля и единицы куются все судьбы вычислений!»
+    </div>
+  </main>
+
+  <script>
+    const GATES = {
+      AND: {
+        name: "AND (И)",
+        inputs: 2,
+        rule: "<strong>Клятва Союза (AND):</strong> лишь когда <strong>ОБЕ</strong> великие печати пылают пламенем <strong>1</strong>, распахнутся Врата Истины!",
+        formula: "A ∧ B",
+        compute: (a, b) => (a && b ? 1 : 0),
+        svg: (a, b, out) => `
+          <svg viewBox="0 0 280 140" role="img" aria-label="Схема великих врат AND">
+            <circle cx="140" cy="70" r="64" class="halo-ring ${out ? "active" : ""}" />
+            <line x1="8" y1="45" x2="90" y2="45" class="wire ${a ? "on" : ""}" />
+            <line x1="8" y1="95" x2="90" y2="95" class="wire ${b ? "on" : ""}" />
+            <line x1="190" y1="70" x2="272" y2="70" class="wire ${out ? "on" : ""}" />
+            <path d="M90 25 H140 A45 45 0 0 1 140 115 H90 Z" class="gate-body ${out ? "lit" : ""}" />
+            <text x="135" y="70" class="gate-symbol-text">&amp;</text>
+          </svg>
+        `
+      },
+      OR: {
+        name: "OR (ИЛИ)",
+        inputs: 2,
+        rule: "<strong>Глас Выбора (OR):</strong> довольно <strong>ОДНОЙ</strong> искры Истины в любой печати, дабы озарить весь чертог!",
+        formula: "A ∨ B",
+        compute: (a, b) => (a || b ? 1 : 0),
+        svg: (a, b, out) => `
+          <svg viewBox="0 0 280 140" role="img" aria-label="Схема великих врат OR">
+            <circle cx="140" cy="70" r="64" class="halo-ring ${out ? "active" : ""}" />
+            <line x1="8" y1="45" x2="102" y2="45" class="wire ${a ? "on" : ""}" />
+            <line x1="8" y1="95" x2="102" y2="95" class="wire ${b ? "on" : ""}" />
+            <line x1="196" y1="70" x2="272" y2="70" class="wire ${out ? "on" : ""}" />
+            <path d="M85 25 Q108 70 85 115 Q150 115 196 70 Q150 25 85 25 Z" class="gate-body ${out ? "lit" : ""}" />
+            <text x="138" y="70" class="gate-symbol-text">≥1</text>
+          </svg>
+        `
+      },
+      NOT: {
+        name: "NOT (НЕ)",
+        inputs: 1,
+        rule: "<strong>Перст Инверсии (NOT):</strong> обращает <strong>Свет во Тьму</strong>, а из мрака <strong>0</strong> высекает немеркнущий огонь <strong>1</strong>!",
+        formula: "¬A",
+        compute: (a) => (a ? 0 : 1),
+        svg: (a, _b, out) => `
+          <svg viewBox="0 0 280 140" role="img" aria-label="Схема великих врат NOT">
+            <circle cx="140" cy="70" r="64" class="halo-ring ${out ? "active" : ""}" />
+            <line x1="8" y1="70" x2="90" y2="70" class="wire ${a ? "on" : ""}" />
+            <line x1="202" y1="70" x2="272" y2="70" class="wire ${out ? "on" : ""}" />
+            <path d="M90 25 L178 70 L90 115 Z" class="gate-body ${out ? "lit" : ""}" />
+            <circle cx="190" cy="70" r="11" class="gate-body ${out ? "lit" : ""}" />
+            <text x="122" y="70" class="gate-symbol-text">!</text>
+          </svg>
+        `
+      }
+    };
+
+    const state = {
+      gate: "AND",
+      a: 1,
+      b: 0
+    };
+
+    const gateButtons = document.querySelectorAll(".gate-btn");
+    const ruleText = document.getElementById("ruleText");
+    const formulaPill = document.getElementById("formulaPill");
+    const btnA = document.getElementById("btnA");
+    const btnB = document.getElementById("btnB");
+    const valA = document.getElementById("valA");
+    const valB = document.getElementById("valB");
+    const wordA = document.getElementById("wordA");
+    const wordB = document.getElementById("wordB");
+    const outputBox = document.getElementById("outputBox");
+    const valOut = document.getElementById("valOut");
+    const wordOut = document.getElementById("wordOut");
+    const diagramWrap = document.getElementById("diagramWrap");
+    const tableHead = document.getElementById("tableHead");
+    const tableBody = document.getElementById("tableBody");
+
+    function badge(val) {
+      return `<span class="badge ${val ? "one" : "zero"}">${val}</span>`;
+    }
+
+    function renderTable(cfg) {
+      if (cfg.inputs === 1) {
+        tableHead.innerHTML = `
+          <tr>
+            <th>Печать A</th>
+            <th>Вердикт (${cfg.formula})</th>
+          </tr>
+        `;
+        const rows = [0, 1];
+        tableBody.innerHTML = rows
+          .map((a) => {
+            const out = cfg.compute(a);
+            const active = state.a === a ? "active-row" : "";
+            return `
+              <tr class="${active}" data-a="${a}">
+                <td>${badge(a)}</td>
+                <td>${badge(out)}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      } else {
+        tableHead.innerHTML = `
+          <tr>
+            <th>Печать A</th>
+            <th>Печать B</th>
+            <th>Вердикт (${cfg.formula})</th>
+          </tr>
+        `;
+        const rows = [
+          [0, 0],
+          [0, 1],
+          [1, 0],
+          [1, 1]
+        ];
+        tableBody.innerHTML = rows
+          .map(([a, b]) => {
+            const out = cfg.compute(a, b);
+            const active = state.a === a && state.b === b ? "active-row" : "";
+            return `
+              <tr class="${active}" data-a="${a}" data-b="${b}">
+                <td>${badge(a)}</td>
+                <td>${badge(b)}</td>
+                <td>${badge(out)}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      tableBody.querySelectorAll("tr").forEach((row) => {
+        row.addEventListener("click", () => {
+          state.a = Number(row.dataset.a);
+          if (row.dataset.b !== undefined) {
+            state.b = Number(row.dataset.b);
+          }
+          render();
+        });
+      });
+    }
+
+    function render() {
+      const cfg = GATES[state.gate];
+      const out = cfg.compute(state.a, state.b);
+
+      gateButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.gate === state.gate);
+      });
+
+      ruleText.innerHTML = cfg.rule;
+      formulaPill.textContent =
+        cfg.inputs === 1
+          ? `${cfg.formula} = ${out}`
+          : `${state.a} ${state.gate === "AND" ? "∧" : "∨"} ${state.b} = ${out}`;
+
+      btnA.classList.toggle("on", state.a === 1);
+      btnA.setAttribute("aria-pressed", String(state.a === 1));
+      valA.textContent = String(state.a);
+      wordA.textContent = state.a ? "Возжжена!" : "Потушена";
+
+      btnB.classList.toggle("hidden", cfg.inputs === 1);
+      btnB.classList.toggle("on", state.b === 1);
+      btnB.setAttribute("aria-pressed", String(state.b === 1));
+      valB.textContent = String(state.b);
+      wordB.textContent = state.b ? "Возжжена!" : "Потушена";
+
+      outputBox.classList.toggle("on", out === 1);
+      valOut.textContent = String(out);
+      wordOut.textContent = out ? "Триумф Истины!" : "Царство Лжи";
+
+      diagramWrap.innerHTML = cfg.svg(state.a, state.b, out);
+      renderTable(cfg);
+    }
+
+    gateButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.gate = btn.dataset.gate;
+        render();
+      });
+    });
+
+    btnA.addEventListener("click", () => {
+      state.a = state.a ? 0 : 1;
+      render();
+    });
+
+    btnB.addEventListener("click", () => {
+      state.b = state.b ? 0 : 1;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
