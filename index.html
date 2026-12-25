@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Скрижали Вечной Логики: AND, OR, NOT</title>
+  <title>Скрижали Вечной Логики: Все 7 Врат</title>
   <style>
     :root {
       --bg-deep: #0b0806;
@@ -177,9 +177,10 @@
 
     /* Gate Tabs */
     .gate-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
     }
 
     .gate-btn {
@@ -188,7 +189,9 @@
       border: 2px solid var(--gold-dark);
       background: linear-gradient(180deg, #241912 0%, #140e0a 100%);
       color: var(--ivory-muted);
-      padding: 16px 10px;
+      flex: 1 1 102px;
+      max-width: 185px;
+      padding: 13px 8px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -650,7 +653,7 @@
           <path d="M162 22 C156 12, 146 12, 144 22 C146 32, 156 32, 162 22 Z" stroke="currentColor" stroke-width="1.3" />
         </svg>
       </div>
-      <div class="eyebrow">Песнь Булевой Алгебры</div>
+      <div class="eyebrow">Семь Врат Булевой Алгебры</div>
       <h1>Скрижали Вечной Логики</h1>
       <p>«О, смертный! Коснись печатей судьбы — и узришь, как бушуют бессмертные стихии Истины и Лжи!»</p>
     </header>
@@ -670,6 +673,26 @@
         <span class="rune">✦ ¬ ✦</span>
         <span class="title">NOT</span>
         <span class="subtitle">Перст Инверсии (НЕ)</span>
+      </button>
+      <button type="button" class="gate-btn" data-gate="NAND">
+        <span class="rune">✦ ⊼ ✦</span>
+        <span class="title">NAND</span>
+        <span class="subtitle">Проклятие Союза (И-НЕ)</span>
+      </button>
+      <button type="button" class="gate-btn" data-gate="NOR">
+        <span class="rune">✦ ⊽ ✦</span>
+        <span class="title">NOR</span>
+        <span class="subtitle">Обет Молчания (ИЛИ-НЕ)</span>
+      </button>
+      <button type="button" class="gate-btn" data-gate="XOR">
+        <span class="rune">✦ ⊕ ✦</span>
+        <span class="title">XOR</span>
+        <span class="subtitle">Клинок Различия</span>
+      </button>
+      <button type="button" class="gate-btn" data-gate="XNOR">
+        <span class="rune">✦ ↔ ✦</span>
+        <span class="title">XNOR</span>
+        <span class="subtitle">Зеркало Равенства</span>
       </button>
     </nav>
 
@@ -808,6 +831,7 @@
         inputs: 1,
         rule: "<strong>Перст Инверсии (NOT):</strong> обращает <strong>Свет во Тьму</strong>, а из мрака <strong>0</strong> высекает немеркнущий огонь <strong>1</strong>!",
         formula: "¬A",
+        formatExpr: (a, _b, out) => `¬${a} = ${out}`,
         compute: (a) => (a ? 0 : 1),
         svg: (a, _b, out) => `
           <svg viewBox="0 0 280 140" role="img" aria-label="Схема великих врат NOT">
@@ -817,6 +841,83 @@
             <path d="M90 25 L178 70 L90 115 Z" class="gate-body ${out ? "lit" : ""}" />
             <circle cx="190" cy="70" r="11" class="gate-body ${out ? "lit" : ""}" />
             <text x="122" y="70" class="gate-symbol-text">!</text>
+          </svg>
+        `
+      },
+      NAND: {
+        name: "NAND (И-НЕ)",
+        inputs: 2,
+        rule: "<strong>Проклятие Союза (NAND):</strong> хранит пламя <strong>1</strong> до последнего вздоха — и гаснет лишь тогда, когда <strong>ОБЕ</strong> печати возжжены!",
+        formula: "¬(A ∧ B)",
+        formatExpr: (a, b, out) => `¬(${a} ∧ ${b}) = ${out}`,
+        compute: (a, b) => (a && b ? 0 : 1),
+        svg: (a, b, out) => `
+          <svg viewBox="0 0 280 140" role="img" aria-label="Схема великих врат NAND">
+            <circle cx="140" cy="70" r="64" class="halo-ring ${out ? "active" : ""}" />
+            <line x1="8" y1="45" x2="82" y2="45" class="wire ${a ? "on" : ""}" />
+            <line x1="8" y1="95" x2="82" y2="95" class="wire ${b ? "on" : ""}" />
+            <line x1="202" y1="70" x2="272" y2="70" class="wire ${out ? "on" : ""}" />
+            <path d="M82 25 H132 A45 45 0 0 1 132 115 H82 Z" class="gate-body ${out ? "lit" : ""}" />
+            <circle cx="190" cy="70" r="11" class="gate-body ${out ? "lit" : ""}" />
+            <text x="128" y="70" class="gate-symbol-text">&amp;</text>
+          </svg>
+        `
+      },
+      NOR: {
+        name: "NOR (ИЛИ-НЕ)",
+        inputs: 2,
+        rule: "<strong>Обет Молчания (NOR):</strong> дарует свет <strong>1</strong> лишь в величайшем покое, когда <strong>ОБЕ</strong> печати погружены во мрак <strong>0</strong>!",
+        formula: "¬(A ∨ B)",
+        formatExpr: (a, b, out) => `¬(${a} ∨ ${b}) = ${out}`,
+        compute: (a, b) => (a || b ? 0 : 1),
+        svg: (a, b, out) => `
+          <svg viewBox="0 0 280 140" role="img" aria-label="Схема великих врат NOR">
+            <circle cx="140" cy="70" r="64" class="halo-ring ${out ? "active" : ""}" />
+            <line x1="8" y1="45" x2="94" y2="45" class="wire ${a ? "on" : ""}" />
+            <line x1="8" y1="95" x2="94" y2="95" class="wire ${b ? "on" : ""}" />
+            <line x1="208" y1="70" x2="272" y2="70" class="wire ${out ? "on" : ""}" />
+            <path d="M78 25 Q100 70 78 115 Q142 115 186 70 Q142 25 78 25 Z" class="gate-body ${out ? "lit" : ""}" />
+            <circle cx="197" cy="70" r="10.5" class="gate-body ${out ? "lit" : ""}" />
+            <text x="130" y="70" class="gate-symbol-text">≥1</text>
+          </svg>
+        `
+      },
+      XOR: {
+        name: "XOR (Искл. ИЛИ)",
+        inputs: 2,
+        rule: "<strong>Клинок Различия (XOR):</strong> вспыхивает яростным огнём <strong>1</strong>, лишь когда печати <strong>СПОРЯТ</strong> и не равны меж собой!",
+        formula: "A ⊕ B",
+        formatExpr: (a, b, out) => `${a} ⊕ ${b} = ${out}`,
+        compute: (a, b) => (a !== b ? 1 : 0),
+        svg: (a, b, out) => `
+          <svg viewBox="0 0 280 140" role="img" aria-label="Схема великих врат XOR">
+            <circle cx="140" cy="70" r="64" class="halo-ring ${out ? "active" : ""}" />
+            <line x1="8" y1="45" x2="90" y2="45" class="wire ${a ? "on" : ""}" />
+            <line x1="8" y1="95" x2="90" y2="95" class="wire ${b ? "on" : ""}" />
+            <line x1="202" y1="70" x2="272" y2="70" class="wire ${out ? "on" : ""}" />
+            <path d="M78 25 Q102 70 78 115" fill="none" stroke="${out ? "var(--gold-light)" : "var(--gold)"}" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M92 25 Q115 70 92 115 Q155 115 202 70 Q155 25 92 25 Z" class="gate-body ${out ? "lit" : ""}" />
+            <text x="145" y="70" class="gate-symbol-text">=1</text>
+          </svg>
+        `
+      },
+      XNOR: {
+        name: "XNOR (Равенство)",
+        inputs: 2,
+        rule: "<strong>Зеркало Равенства (XNOR):</strong> благословляет Истиной <strong>1</strong> лишь тогда, когда <strong>ОБЕ</strong> печати едины в своей судьбе (0 и 0 либо 1 и 1)!",
+        formula: "A ↔ B",
+        formatExpr: (a, b, out) => `${a} ↔ ${b} = ${out}`,
+        compute: (a, b) => (a === b ? 1 : 0),
+        svg: (a, b, out) => `
+          <svg viewBox="0 0 280 140" role="img" aria-label="Схема великих врат XNOR">
+            <circle cx="140" cy="70" r="64" class="halo-ring ${out ? "active" : ""}" />
+            <line x1="8" y1="45" x2="84" y2="45" class="wire ${a ? "on" : ""}" />
+            <line x1="8" y1="95" x2="84" y2="95" class="wire ${b ? "on" : ""}" />
+            <line x1="212" y1="70" x2="272" y2="70" class="wire ${out ? "on" : ""}" />
+            <path d="M70 25 Q94 70 70 115" fill="none" stroke="${out ? "var(--gold-light)" : "var(--gold)"}" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M84 25 Q106 70 84 115 Q146 115 190 70 Q146 25 84 25 Z" class="gate-body ${out ? "lit" : ""}" />
+            <circle cx="201" cy="70" r="10.5" class="gate-body ${out ? "lit" : ""}" />
+            <text x="136" y="70" class="gate-symbol-text">=</text>
           </svg>
         `
       }
@@ -918,8 +1019,9 @@
       });
 
       ruleText.innerHTML = cfg.rule;
-      formulaPill.textContent =
-        cfg.inputs === 1
+      formulaPill.textContent = cfg.formatExpr
+        ? cfg.formatExpr(state.a, state.b, out)
+        : cfg.inputs === 1
           ? `${cfg.formula} = ${out}`
           : `${state.a} ${state.gate === "AND" ? "∧" : "∨"} ${state.b} = ${out}`;
 
